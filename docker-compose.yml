@@ -1,0 +1,71 @@
+name: echoframe
+
+x-app: &app
+  build: ./backend
+  image: echoframe-backend
+  environment: &env
+    EF_DATABASE_URL: postgresql://echoframe:${POSTGRES_PASSWORD:?Copie .env.example vers .env}@postgres:5432/echoframe
+    EF_REDIS_URL: redis://redis:6379/0
+    EF_ADMIN_API_KEY: ${EF_ADMIN_API_KEY:?Copie .env.example vers .env}
+    EF_UPLOAD_DIR: /data/uploads
+  volumes:
+    - uploads:/data/uploads
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: echoframe
+      POSTGRES_DB: echoframe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copie .env.example vers .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echoframe"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command: python -m app.worker
+    healthcheck: { disable: true }
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  # Crée et ajoute le catalogue de démonstration : docker compose run --rm demo
+  demo:
+    <<: *app
+    profiles: [demo]
+    working_dir: /srv
+    user: root
+    cap_add: [DAC_OVERRIDE]
+    command: >
+      sh -c "python scripts/make_demo_media.py --out data/demo &&
+             python scripts/ingest.py data/demo/catalog"
+    volumes:
+      - ./scripts:/srv/scripts:ro
+      - ./data:/srv/data
+    healthcheck: { disable: true }
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

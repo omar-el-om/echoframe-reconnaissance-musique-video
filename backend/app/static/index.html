@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EchoFrame : quelle est cette musique, quelle est cette vidéo ?</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>EchoFrame</h1>
+      <p>Retrouve une musique ou une vidéo à partir de quelques secondes.</p>
+    </header>
+
+    <section class="listen">
+      <button id="record" type="button">
+        <svg viewBox="0 0 120 40" aria-hidden="true"><g id="bars"></g></svg>
+        <span id="record-label">Écouter</span>
+      </button>
+      <label class="file">
+        <input id="file" type="file" accept="audio/*,video/*">
+        <span>Choisir un extrait audio ou vidéo</span>
+      </label>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="results" hidden aria-live="polite"></section>
+
+    <section>
+      <div class="row"><h2>Catalogue</h2><p id="stats"></p></div>
+      <input id="search" type="search" placeholder="Titre ou auteur" aria-label="Chercher dans le catalogue">
+      <ul id="catalog"></ul>
+    </section>
+    <footer><a href="/docs">Documentation de l'API</a></footer>
+  </main>
+</body>
+</html>

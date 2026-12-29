@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "EchoFrame",
+    "slug": "echoframe",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "fr.echoframe.app" },
+    "android": {
+      "package": "fr.echoframe.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      ["expo-audio", { "microphonePermission": "EchoFrame écoute quelques secondes de son pour reconnaître la musique." }],
+      ["expo-image-picker", {
+        "photosPermission": "EchoFrame lit la vidéo que tu choisis pour la reconnaître.",
+        "cameraPermission": "EchoFrame filme quelques secondes d'écran pour reconnaître la vidéo.",
+        "microphonePermission": "EchoFrame enregistre le son de la vidéo filmée."
+      }]
+    ]
+  }
+}
