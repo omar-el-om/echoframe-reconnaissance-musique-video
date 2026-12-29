@@ -1,6 +1,6 @@
 """Mesure la précision et la vitesse du moteur sur des extraits abîmés.
 
-    python scripts/evaluate.py data/demo --report docs/resultats.md
+    python scripts/evaluate.py data/demo --report docs/resultats-demo.md
 
 Chaque extrait est pris au hasard puis dégradé (bruit, compression, recadrage).
 Des médias absents du catalogue mesurent les fausses reconnaissances.
@@ -41,6 +41,12 @@ CASES = {
     "Vidéo muette, extrait propre": {"kind": "video", "vf": "null", "crf": 23},
     "Vidéo muette, très compressée (240p)": {"kind": "video", "vf": "scale=426:240", "crf": 38},
     "Vidéo muette, recadrée à 80 %": {"kind": "video", "vf": "crop=iw*0.8:ih*0.8", "crf": 28},
+    "Vidéo muette, recadrée à 85 %": {"kind": "video", "vf": "crop=iw*0.85:ih*0.85", "crf": 28},
+    "Vidéo muette, recadrée à 75 % hors du centre": {
+        "kind": "video",
+        "vf": "crop=iw*0.75:ih*0.75:iw*0.17:ih*0.08",
+        "crf": 28,
+    },
     "Vidéo muette, format reel 9:16": {
         "kind": "video",
         "vf": "crop=trunc(ih*9/32)*2:ih",
@@ -236,9 +242,8 @@ def main() -> None:
             f"{stats['videos']} vidéos, soit {spaced(stats['audio_fingerprints'])} empreintes "
             f"audio et {spaced(stats['video_fingerprints'])} empreintes vidéo.\n\n"
             + "\n".join(lines)
-            + "\n\nCes chiffres portent sur le catalogue de démonstration, généré par calcul. "
-            "De vraies musiques et de vraies vidéos donneront d'autres résultats : "
-            "relance `scripts/evaluate.py` avec les tiennes avant de citer un chiffre.\n",
+            + "\n\nMesure faite par `scripts/evaluate.py` sur le catalogue indiqué. "
+            "Un autre catalogue donnera\nd'autres résultats.\n",
             encoding="utf-8",
         )
 

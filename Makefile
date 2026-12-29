@@ -23,4 +23,4 @@ lint:            ## Vérifie le style du code
 	ruff format --check --config backend/pyproject.toml backend scripts
 
 evaluate:        ## Mesure la précision sur le catalogue de démonstration
-	python scripts/evaluate.py data/demo --trials 40 --report docs/resultats.md
+	python scripts/evaluate.py data/demo --trials 40 --report docs/resultats-demo.md

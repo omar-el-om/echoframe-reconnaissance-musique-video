@@ -53,7 +53,9 @@ def audio_confidence(hit: AudioHit, query_hashes: int) -> float:
 def video_confidence(hit: VideoHit) -> float:
     if hit.frames < 3:  # une ou deux images ressemblantes ne prouvent rien
         return 0.0
-    return _sigmoid((hit.coverage - 0.45) * 12) * min(1.0, (hit.similarity - 0.6) / 0.3)
+    # Seuil mesuré sur de vraies vidéos : au même instant, deux vidéos différentes
+    # dépassent rarement 0,78 de ressemblance moyenne (voir docs/resultats.md).
+    return _sigmoid((hit.similarity - 0.82) * 60)
 
 
 def fuse(

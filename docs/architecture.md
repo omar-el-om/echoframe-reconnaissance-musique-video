@@ -55,12 +55,18 @@ Le principe des paires de pics vient de l'article d'Avery Wang,
 
 ## Reconnaissance vidéo
 
-1. L'image passe en niveaux de gris, puis les bandes unies sont retirées.
+1. L'image passe en niveaux de gris, puis les bandes qui restent unies pendant
+   tout l'extrait sont retirées.
 2. Une DCT 2D garde les 80 plus basses fréquences : les grandes formes restent,
    la compression et les filtres disparaissent.
-3. À l'ajout, cinq cadrages sont enregistrés : original, 85 %, 70 %, vertical 9:16 et miroir.
-4. FAISS trouve les images les plus proches de chaque image de l'extrait.
-5. Comme pour l'audio, on ne garde que les images qui s'alignent sur le même décalage.
+3. À l'ajout, six cadrages sont enregistrés : original, 90 %, 80 %, 70 %, vertical 9:16
+   et miroir.
+4. FAISS trouve les images les plus proches de l'extrait. Elles désignent 20 candidates.
+5. L'extrait entier est glissé le long de chaque candidate. On garde l'instant où la
+   ressemblance moyenne est la plus forte.
+
+L'étape 5 est nécessaire avec une caméra fixe : des centaines d'images y sont presque
+identiques, donc les plus proches ne donnent pas le bon instant.
 
 ## Fusion
 
@@ -82,9 +88,10 @@ vidéo d'une personne et la musique d'une autre.
 ## Limites connues
 
 - L'index FAISS est entièrement en mémoire, chez chaque worker. Une minute de vidéo
-  occupe environ 0,4 Mo (1 200 vecteurs de 80 nombres).
+  occupe environ 1 Mo (1 440 vecteurs de 80 nombres, gardés deux fois).
 - Un morceau joué plus vite, plus aigu ou en concert n'est pas reconnu : les
   empreintes identifient un enregistrement, pas une composition.
-- Un fort zoom hors du centre de l'image n'est pas couvert par les cinq cadrages.
+- Un fort zoom hors du centre de l'image n'est pas couvert par les six cadrages.
+- Deux tournages différents du même décor, avec la même caméra, sont confondus.
 - La limite de requêtes se base sur l'adresse IP vue par l'API. Derrière un proxy,
   il faut lancer Uvicorn avec `--proxy-headers`.

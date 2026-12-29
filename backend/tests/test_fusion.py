@@ -8,8 +8,8 @@ def audio(votes: int, runner_up: int = 5) -> float:
     return audio_confidence(AudioHit(1, 0.0, votes, runner_up), query_hashes=450)
 
 
-def video(coverage: float, similarity: float = 0.95, frames: int = 10) -> float:
-    return video_confidence(VideoHit(1, 0.0, coverage, similarity, 0, frames))
+def video(similarity: float, frames: int = 10) -> float:
+    return video_confidence(VideoHit(1, 0.0, similarity, 0, frames))
 
 
 def test_confiance_audio_augmente_avec_les_votes():
@@ -28,8 +28,8 @@ def test_extrait_sans_empreinte():
 
 
 def test_confiance_video():
-    assert video(1.0) > 0.9
-    assert video(0.1) < 0.1
+    assert video(0.95) > 0.9
+    assert video(0.75) < 0.1
     assert video(1.0, frames=2) == 0
 
 

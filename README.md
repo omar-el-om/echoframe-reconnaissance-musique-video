@@ -3,7 +3,7 @@
 [![CI](https://github.com/omar-el-om/echoframe-reconnaissance-musique-video/actions/workflows/ci.yml/badge.svg)](https://github.com/omar-el-om/echoframe-reconnaissance-musique-video/actions/workflows/ci.yml)
 
 Reconnaît une musique **et** une vidéo à partir de quelques secondes d'extrait, même
-bruité, compressé ou recadré en format reel.
+bruité, compressé ou recadré en format reel. Projet personnel.
 
 ![Page web : la musique et la vidéo d'un reel sont reconnues](docs/images/web.png)
 
@@ -16,24 +16,26 @@ bruité, compressé ou recadré en format reel.
 
 ## Résultats
 
-Extraits de 6 secondes, catalogue de démonstration de 56 médias. Les fausses
-reconnaissances incluent 40 extraits de médias absents du catalogue par ligne.
+Extraits de 6 secondes de **vraies** musiques et vidéos sous licence libre : 47 médias au
+catalogue. Chaque ligne compte 40 extraits du catalogue et 40 extraits de médias inconnus.
 
 | Situation | Trouvé | Fausses reconnaissances | Temps médian |
 |---|---:|---:|---:|
-| Musique, extrait propre | 40/40 (100%) | 1/80 | 94 ms |
-| Musique, MP3 32 kbit/s | 40/40 (100%) | 0/80 | 96 ms |
-| Musique, bruit modéré (10 dB) | 38/40 (95%) | 2/80 | 98 ms |
-| Musique, bruit fort (0 dB) | 35/40 (88%) | 0/80 | 97 ms |
-| Vidéo muette, extrait propre | 40/40 (100%) | 0/80 | 129 ms |
-| Vidéo muette, très compressée (240p) | 40/40 (100%) | 0/80 | 106 ms |
-| Vidéo muette, recadrée à 80 % | 40/40 (100%) | 0/80 | 111 ms |
-| Vidéo muette, format reel 9:16 | 40/40 (100%) | 0/80 | 102 ms |
-| Vidéo muette, filtre de couleur | 40/40 (100%) | 0/80 | 125 ms |
-| Vidéo muette, bandes noires | 40/40 (100%) | 0/80 | 148 ms |
+| Musique, extrait propre | 40/40 (100%) | 0/80 | 100 ms |
+| Musique, MP3 32 kbit/s | 40/40 (100%) | 0/80 | 90 ms |
+| Musique, bruit modéré (10 dB) | 39/40 (98%) | 0/80 | 92 ms |
+| Musique, bruit fort (0 dB) | 32/40 (80%) | 0/80 | 93 ms |
+| Vidéo muette, extrait propre | 40/40 (100%) | 0/80 | 141 ms |
+| Vidéo muette, très compressée (240p) | 39/40 (98%) | 0/80 | 104 ms |
+| Vidéo muette, recadrée à 80 % | 36/40 (90%) | 0/80 | 181 ms |
+| Vidéo muette, recadrée à 85 % | 39/40 (98%) | 0/80 | 115 ms |
+| Vidéo muette, recadrée à 75 % hors du centre | 0/40 (0%) | 0/80 | 175 ms |
+| Vidéo muette, format reel 9:16 | 36/40 (90%) | 0/80 | 139 ms |
+| Vidéo muette, filtre de couleur | 40/40 (100%) | 0/80 | 246 ms |
+| Vidéo muette, bandes noires | 38/40 (95%) | 0/80 | 150 ms |
 
-Contrôle supplémentaire : 3 fausses reconnaissances sur 150 musiques inconnues (2 %).
-Ces chiffres valent pour des médias générés par calcul, pas pour de vraies chansons.
+Deux limites mesurées : une vidéo recadrée hors du centre n'est pas reconnue, et deux tournages
+différents du même décor, avec la même caméra, sont confondus.
 
 Le détail et la méthode sont dans [docs/resultats.md](docs/resultats.md).
 
@@ -88,7 +90,7 @@ backend/
   app/static/     page web
   native/         vote par décalage en C++
   migrations/     schéma PostgreSQL
-  tests/          62 tests
+  tests/          64 tests
 mobile/           application React Native
 scripts/          catalogue de démo, ajout de médias, mesures
 docs/             architecture, API, choix techniques, résultats

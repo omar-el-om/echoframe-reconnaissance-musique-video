@@ -27,7 +27,8 @@ def _center(img: np.ndarray, width: float, height: float) -> np.ndarray:
 def variants(img: np.ndarray) -> list[np.ndarray]:
     return [
         img,
-        _center(img, 0.85, 0.85),
+        _center(img, 0.90, 0.90),
+        _center(img, 0.80, 0.80),
         _center(img, 0.70, 0.70),
         # Vidéo 16:9 convertie en reel 9:16 : seule la bande centrale reste.
         _center(img, 81 / 256, 1.0),
@@ -35,18 +36,29 @@ def variants(img: np.ndarray) -> list[np.ndarray]:
     ]
 
 
-VARIANT_NAMES = ("original", "recadrage 85 %", "recadrage 70 %", "vertical 9:16", "miroir")
+VARIANT_NAMES = (
+    "original",
+    "recadrage 90 %",
+    "recadrage 80 %",
+    "recadrage 70 %",
+    "vertical 9:16",
+    "miroir",
+)
 
 
-def remove_borders(img: np.ndarray) -> np.ndarray:
-    """Retire les bandes unies (noires, blanches ou colorées) autour de l'image."""
-    rows = np.nonzero(img.std(axis=1) > 6)[0]
-    cols = np.nonzero(img.std(axis=0) > 6)[0]
+def remove_borders(frames: np.ndarray, flat: float = 4) -> np.ndarray:
+    """Retire les bandes unies (noires, blanches ou colorées) autour de la vidéo.
+
+    Une bande reste unie pendant tout l'extrait. Regarder toutes les images à la fois
+    évite de couper un mur ou un ciel devant lequel quelqu'un passe.
+    """
+    rows = np.nonzero(frames.std(axis=2).max(axis=0) > flat)[0]
+    cols = np.nonzero(frames.std(axis=1).max(axis=0) > flat)[0]
     if len(rows) == 0 or len(cols) == 0:
-        return img
-    cut = img[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
-    # Une image presque unie donnerait un cadrage absurde : on garde l'original.
-    return cut if min(cut.shape) >= img.shape[0] * 0.25 else img
+        return frames
+    cut = frames[:, rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+    # Une vidéo presque unie donnerait un cadrage absurde : on garde l'original.
+    return cut if min(cut.shape[1:]) >= frames.shape[1] * 0.25 else frames
 
 
 def describe(img: np.ndarray) -> np.ndarray | None:
@@ -62,23 +74,30 @@ def describe(img: np.ndarray) -> np.ndarray | None:
 
 def fingerprint_for_index(frames: np.ndarray) -> list[tuple[int, int, np.ndarray]]:
     """Liste de (instant, variante, vecteur) à enregistrer."""
+    if len(frames) == 0:
+        return []
     out = []
-    for t, frame in enumerate(frames):
-        for v, img in enumerate(variants(remove_borders(frame))):
+    for t, frame in enumerate(remove_borders(frames, flat=2)):
+        for v, img in enumerate(variants(frame)):
             vec = describe(img)
             if vec is not None:
                 out.append((t, v, vec))
     return out
 
 
-def fingerprint_for_query(frames: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Renvoie (instants, vecteurs) de l'extrait."""
-    times, vectors = [], []
-    for t, frame in enumerate(frames):
-        vec = describe(remove_borders(frame))
-        if vec is not None:
-            times.append(t)
-            vectors.append(vec)
-    if not vectors:
-        return np.empty(0, np.int32), np.empty((0, DIM), np.float32)
-    return np.array(times, np.int32), np.stack(vectors)
+def fingerprint_for_query(frames: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Renvoie (instants, vecteurs) de l'extrait, pour chaque cadrage à essayer.
+
+    Un fond uni ressemble à une bande. Dans le doute, on cherche avec et sans retrait :
+    la bonne lecture obtient la meilleure ressemblance.
+    """
+    if len(frames) == 0:
+        return []
+    cut = remove_borders(frames)
+    out = []
+    for clip in [frames] if cut.shape == frames.shape else [frames, cut]:
+        found = [(t, vec) for t, img in enumerate(clip) if (vec := describe(img)) is not None]
+        if found:
+            times, vectors = zip(*found, strict=True)
+            out.append((np.array(times, np.int32), np.stack(vectors)))
+    return out

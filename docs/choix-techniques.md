@@ -27,7 +27,7 @@ accepte une petite perte de précision pour rester rapide.
 Un modèle comme CLIP reconnaît le sujet d'une image, alors qu'il faut reconnaître
 l'image elle-même. La DCT est explicable, rapide sans carte graphique et ne demande
 aucun entraînement. Elle est plus faible face aux recadrages, ce que compensent les
-cinq cadrages indexés.
+six cadrages indexés.
 
 ## C++ pour le vote uniquement
 

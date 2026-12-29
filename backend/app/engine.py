@@ -75,10 +75,8 @@ class Engine:
             video: dict[int, tuple[float, float]] = {}
             variants: dict[int, int] = {}
             if info.has_video and len(self.video_index):
-                times, vectors = fingerprint_for_query(
-                    decode_frames(path, QUERY_FPS, self.max_query_s)
-                )
-                for hit in self.video_index.search(times, vectors):
+                clips = fingerprint_for_query(decode_frames(path, QUERY_FPS, self.max_query_s))
+                for hit in self.video_index.search(clips):
                     video[hit.media_id] = (video_confidence(hit), hit.offset_s)
                     variants[hit.media_id] = hit.variant
             timings["video_ms"] = _ms(step)
